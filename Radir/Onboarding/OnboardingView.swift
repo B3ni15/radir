@@ -68,6 +68,9 @@ struct OnboardingView: View {
                 .padding(.bottom, 12)
             }
         }
+        // iPaden telefonnyi szélességben, középen
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
         .background { LoginBackground() }
     }
 

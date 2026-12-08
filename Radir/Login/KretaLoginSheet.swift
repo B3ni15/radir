@@ -60,6 +60,12 @@ struct KretaLoginSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Mégse") { dismiss() }
                 }
+                // Mindig látszik: külföldről a KRÉTA betölthet egy hibaoldalt is (200-zal), amit nem ismerünk fel.
+                if let onDemo {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Demó", action: onDemo)
+                    }
+                }
             }
             .task(id: reloadToken) {
                 try? await Task.sleep(for: .seconds(30))

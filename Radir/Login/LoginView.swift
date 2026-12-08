@@ -82,6 +82,9 @@ struct LoginView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+        // iPaden telefonnyi szélességben, középen: a bemutató képek így nem nőnek óriásira
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
         .background(Color(palette.background).ignoresSafeArea())
         .foregroundStyle(Color(palette.text))
         // automatikus lapozás 6 mp-enként; kézi lapozás után újraindul
