@@ -6,7 +6,11 @@ import WebKit
 setvbuf(stdout, nil, _IONBF, 0)
 let a = CommandLine.arguments
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-let page = root.appending(path: a[1]), out = root.appending(path: a[2])
+// az oldal után állhat ?lekérdezés is (pl. store-art.html?kind=header)
+let parts = a[1].split(separator: "?", maxSplits: 1).map(String.init)
+var pageParts = URLComponents(url: root.appending(path: parts[0]), resolvingAgainstBaseURL: false)!
+pageParts.query = parts.count > 1 ? parts[1] : nil
+let page = pageParts.url!, out = a[2].hasPrefix("/") ? URL(fileURLWithPath: a[2]) : root.appending(path: a[2])
 let (W, H) = (Int(a[3])!, Int(a[4])!)
 
 final class Snap: NSObject, WKNavigationDelegate {
@@ -19,12 +23,12 @@ final class Snap: NSObject, WKNavigationDelegate {
                     "await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); return 1",
                     contentWorld: .page)
                 let image = try await webView.takeSnapshot(configuration: nil)
-                let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: W, pixelsHigh: H, bitsPerSample: 8, samplesPerPixel: 4,
-                                           hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-                NSGraphicsContext.saveGraphicsState()
-                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-                image.draw(in: NSRect(x: 0, y: 0, width: W, height: H))
-                NSGraphicsContext.restoreGraphicsState()
+                // pontosan W×H, alfa nélkül (az App Store az átlátszóságot tartalmazó képet elutasítja, PNG-nél is)
+                let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0,
+                                    space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+                var rect = CGRect(x: 0, y: 0, width: W, height: H)
+                ctx.draw(image.cgImage(forProposedRect: &rect, context: nil, hints: nil)!, in: rect)
+                let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
                 let data = out.pathExtension == "png" ? rep.representation(using: .png, properties: [:])!
                                                       : rep.representation(using: .jpeg, properties: [.compressionFactor: 0.9])!
                 try data.write(to: out)
