@@ -41,6 +41,10 @@ final class LiveActivityController {
 
     private var observedID: String?
     private var pushToken: String?
+    /// A szerver ismeri-e a tokent; enélkül 401-gyel elutasítja az órarendet.
+    private var registered = false
+    /// A legutóbb látott mai órák: a később érkező push token ezekkel tölt fel.
+    private var todayLessons: [Lesson] = []
     private var uploadedSignature: String?
     private var accountIsDemo = true
     /// Az általunk lezárt aktivitások: ezek „dismissed” állapota nem a felhasználó lehúzása.
@@ -71,6 +75,7 @@ final class LiveActivityController {
         if accountID != account.id {
             // fiókváltás: a másik fiók tokenje és órái nem keveredhetnek ide
             pushToken = nil
+            registered = false
             uploadedSignature = nil
             observedID = nil
         }
@@ -105,7 +110,8 @@ final class LiveActivityController {
             } else {
                 start(activityContent)
             }
-            await uploadIfNeeded(lessons: LiveCard.relevant(lessons))
+            todayLessons = LiveCard.relevant(lessons)
+            await uploadIfNeeded(lessons: todayLessons)
         }
     }
 
@@ -135,8 +141,10 @@ final class LiveActivityController {
             for await data in activity.pushTokenUpdates {
                 guard let self else { return }
                 pushToken = data.map { String(format: "%02x", $0) }.joined()
+                registered = false
                 uploadedSignature = nil
-                await register()
+                // a token az indulás után jön: azonnal fel kell tölteni, mert a telefon addigra le lehet zárva
+                await uploadIfNeeded(lessons: todayLessons)
             }
         }
         Task { [weak self] in
@@ -153,10 +161,17 @@ final class LiveActivityController {
         }
     }
 
-    private func register() async {
-        guard let pushToken, !accountIsDemo else { return }
-        try? await server.register(deviceID: deviceID, pushToken: pushToken,
-                                   bundleID: Bundle.main.bundleIdentifier ?? "hu.radirapp.ios", color: Self.color)
+    private func register() async -> Bool {
+        guard let pushToken, !accountIsDemo else { return false }
+        do {
+            try await server.register(deviceID: deviceID, pushToken: pushToken,
+                                      bundleID: Bundle.main.bundleIdentifier ?? "hu.radirapp.ios", color: Self.color)
+            log.info("push token regisztrálva")
+            return true
+        } catch {
+            log.error("regisztráció sikertelen: \(error.localizedDescription, privacy: .public)")
+            return false
+        }
     }
 
     /// A mai órák feltöltése, ha változtak (vagy új token jött).
@@ -164,10 +179,15 @@ final class LiveActivityController {
         guard pushToken != nil, !accountIsDemo, !lessons.isEmpty else { return }
         let signature = lessons.map { "\($0.id)|\($0.start.timeIntervalSince1970)|\($0.room)" }.joined(separator: ",")
         guard signature != uploadedSignature else { return }
+        if !registered { registered = await register() }
+        guard registered else { return }
         do {
             try await server.uploadSchedule(.init(deviceID: deviceID, lessons: lessons))
             uploadedSignature = signature
-        } catch {}
+            log.info("órarend feltöltve (\(lessons.count) óra)")
+        } catch {
+            log.error("órarend feltöltése sikertelen: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     private func dismissed(_ accountID: String, on now: Date) -> Bool {
