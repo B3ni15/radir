@@ -927,18 +927,18 @@
         }
       }
     },
-    "A Radír saját szerverére (legacy-la.devbeni.lol), titkosítva. Az utolsó óra után, vagy ha kikapcsolod, törlődik." : {
+    "A Radír saját szerverére (live.devbeni.lol), titkosítva. Az utolsó óra után, vagy ha kikapcsolod, törlődik." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf Radírs eigenen Server (legacy-la.devbeni.lol), verschlüsselt. Wird nach der letzten Stunde oder beim Ausschalten gelöscht."
+            "value" : "Auf Radírs eigenen Server (live.devbeni.lol), verschlüsselt. Wird nach der letzten Stunde oder beim Ausschalten gelöscht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To Radír's own server (legacy-la.devbeni.lol), encrypted. Deleted after your last lesson or when you turn it off."
+            "value" : "To Radír's own server (live.devbeni.lol), encrypted. Deleted after your last lesson or when you turn it off."
           }
         }
       }

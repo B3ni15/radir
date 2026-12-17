@@ -120,7 +120,7 @@ struct OnboardingView: View {
                 PanelGroup {
                     PanelRow("Mi kerül a szerverre?", subtitle: "A mai óráid (tantárgy, terem, időpont, téma), egy véletlen eszközazonosító és az értesítési token. A neved, a KRÉTA belépésed és a jegyeid nem.",
                              systemImage: "server.rack")
-                    PanelRow("Hova és meddig?", subtitle: "A Radír saját szerverére (legacy-la.devbeni.lol), titkosítva. Az utolsó óra után, vagy ha kikapcsolod, törlődik.",
+                    PanelRow("Hova és meddig?", subtitle: "A Radír saját szerverére (live.devbeni.lol), titkosítva. Az utolsó óra után, vagy ha kikapcsolod, törlődik.",
                              systemImage: "lock.fill")
                 }
                 VStack(spacing: 10) {

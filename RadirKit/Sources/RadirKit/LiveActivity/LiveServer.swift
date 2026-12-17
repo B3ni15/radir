@@ -2,7 +2,7 @@ import Foundation
 
 /// A `refilc-live-server` Live Activity végpontjai. A Radír a `refilc` formátumot használja.
 public struct LiveServer: Sendable {
-    public static let production = URL(string: "https://legacy-la.devbeni.lol")!
+    public static let production = URL(string: "https://live.devbeni.lol")!
 
     let baseURL: URL
     let transport: any HTTPTransport
